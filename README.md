@@ -1,7 +1,7 @@
 # Module 5 -- AI Graphics: NeRF, World Models & AR (reference repo)
 
 Course: *Grafika Komputer / Computer Graphics* (`25MP7716G030`), S1 Informatika
-semester 5. Companion to `../../Module5_EN.tex`. **Integrates Modules 1-4 and
+semester 5. Companion to the Module 5 handout (`Module5_EN.pdf`). **Integrates Modules 1-4 and
 is the capstone dry run.**
 
 **Rule:** the pinhole ray generator, the volume-rendering compositing
@@ -15,7 +15,6 @@ space" launches a real AR session.
 ## Quick start
 
 ```bash
-cd code/Module5
 python -m pip install -r requirements.txt
 python ray_generator.py             # E1: pinhole ray through pixel (400,240)
 python volume_render.py             # E2: composite 3 samples -> 1 pixel

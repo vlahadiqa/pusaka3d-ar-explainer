@@ -4,7 +4,7 @@ images by making rendering differentiable) at a scale small enough to run
 on a CPU in seconds and to unit-test against finite differences.
 
 No PyTorch / JAX / autograd library anywhere: the backward pass below is
-hand-derived analytically (see code/Module5/README.md for the derivation)
+hand-derived analytically (see README.md for the derivation)
 and verified against numerical (finite-difference) gradients in tests.py.
 This is *in addition to* the real tool (nerfstudio / Instant-NGP), described
 and commanded in Module5_EN.tex's Software section -- see the "Known
