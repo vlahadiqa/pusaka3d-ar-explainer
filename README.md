@@ -150,13 +150,12 @@ python verify_ar_app.py             # -> ALL CHECKS PASSED (10 ok)
 
 | Item | Status | Date | Toolchain |
 |---|---|---|---|
-| `Module5_EN.tex` compiles | **yes** -- Tectonic 0.17.0, no overfull hbox > 2 pt, 27 pp | 2026-09-06 | Windows 11 |
-| `python tests.py` | **ALL CHECKS PASSED (17 ok)**, ~10 s | 2026-09-06 | Python 3.11.9, NumPy 2.2.4 |
-| `ray_generator.py` / `volume_render.py` / `capture.py` / `fit_nerf_toy.py` / `nerf_bug.py` | **run green**, transcripts in `Module5_EN.tex` are the actual output | 2026-09-06 | same |
-| Analytic vs finite-difference gradient | **max err ~3e-11** (well under the `1e-6` test threshold) | 2026-09-06 | same |
-| View-coverage diagnose-and-fix | **buggy (2 views) 9.30 dB vs fixed (8 views) 12.02 dB** on the same held-out novel view (`+2.71 dB`) | 2026-09-06 | same |
-| `ar_app/make_temple_glb.py` | **run green** -- `pusaka_temple.glb` (9.4 KB, 6 meshes/materials, round-trips through `pygltflib.load_binary`) + `hotspots.json` (5 hotspots) | 2026-09-06 | pygltflib 1.16.5 |
-| `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (10 ok)** in headless Chromium (Playwright): model loads and renders to a real WebGL canvas, 5 hotspots inject, tap opens the info panel, language toggle changes the text, quiz mode picks a target, zero JS errors | 2026-09-06 | Playwright 1.62.0, Chromium (headless shell), `--use-gl=swiftshader` |
-| `ar_app/` screenshots | `screenshots/m5_ar_overview.png`, `m5_ar_infopanel_en.png`, `m5_ar_infopanel_id.png`, `m5_ar_quizmode.png` -- real renders from the check above | 2026-09-06 | same |
-| `../../figures/make_figures_m5.py` | **run green** -- writes `m5_fig1_pinhole_ray.pdf`, `m5_fig2_volume_compositing.pdf`, `m5_fig3_view_coverage.pdf` (re-runs `nerf_bug.py`, ~10 s) | 2026-09-06 | same |
-| Real device AR session (WebXR/Scene Viewer/Quick Look) | **not yet tested on physical hardware** -- see "Known deviations" item 4 | -- | -- |
+| \python tests.py\ | **ALL CHECKS PASSED (28 ok)** (E1, E2, FD gradient check, view-coverage, break-it-on-purpose, candi perwara shape) | 2026-12-08 | Python 3.12.6, NumPy 2.4.3 |
+| ay_generator.py\ / \olume_render.py\ | **run green** -- E1 \(0.625, -0.000, -0.781)\, E2 \(0.500, 0.250, 0.250)\ (\docs/lab2_e1_e2_output.txt\) | 2026-12-08 | same |
+| \capture.py\ / \it_nerf_toy.py\ (with candi perwara) | **run green** -- mean train PSNR .00 dB\, novel view (22.5 deg) PSNR .64 dB\ (\docs/candi_perwara_fit.md\) | 2026-12-08 | same |
+| Analytic vs finite-difference gradient | **density \max|err| = 1.48e-11\, color \max|err| = 4.89e-11\** (threshold \< 1e-6\); break-test (no suffix) .59e-01\ | 2026-12-08 | same |
+| View-coverage diagnose-and-fix (erf_bug.py\) | **buggy (2 views) \9.30 dB\ vs fixed (8 views) 
+.01 dB\** on 190.0 deg novel view (\+2.71 dB\, \docs/diagnose_and_fix.md\) | 2026-12-08 | same |
+| \experiment_sigma_init.py\ | **run green** -- \sigma_raw\ sweep \(-5, -2, 0, 2)\ at iters 0/200/400/800 (\docs/sigma_init_sweep.md\, \docs/figures/sigma_init_sweep.png\) | 2026-12-08 | same |
+| \r_app/\ (Lab 3 integration & verification) | *Pending Fase 3* | -- | -- |
+| Real device AR session (WebXR/Scene Viewer/Quick Look) | **not yet tested on physical hardware** | -- | -- |
