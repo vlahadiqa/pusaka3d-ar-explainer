@@ -28,6 +28,8 @@ python -m playwright install chromium
 python ar_app/verify_ar_app.py http://localhost:8743
 ```
 
+> **Note on starter script:** `ar_app/make_temple_glb.py` is the lecturer's original procedural starter script, retained for reference. The active Prambanan AR build uses `ar_app/make_prambanan_glb.py` instead.
+
 ## Scale & Coordinate Convention (AR Model)
 
 `ar_app/make_prambanan_glb.py` converts `ar_app/source_assets/mymodel.obj` (from Module 3/4, raw bounding box `[-1.0, 0.0, -1.0]` to `[1.0, 1.49, 1.0]`, height `1.49` world units) into `ar_app/assets/pusaka_temple.glb` in **real-world metres**:
@@ -53,6 +55,7 @@ python ar_app/verify_ar_app.py http://localhost:8743
 ## Known Limitations
 
 - **Simplified reconstruction:** `pusaka_temple.glb` is a **simplified 34-block reconstruction** from Module 3/4, not a photogrammetric or detailed architectural replica of Candi Prambanan.
+- **Hotspot occlusion & AR handoff:** Normal-based hotspot culling can leave the *selasar* hotspot prone to showing through the temple body (see [`docs/occlusion_prediction.md`](docs/occlusion_prediction.md) and [`docs/occlusion_test_log.md`](docs/occlusion_test_log.md)), and HTML hotspots do not appear inside native Scene Viewer or iOS Quick Look.
 - **HTTPS required for AR:** WebXR / Scene Viewer / Quick Look require HTTPS in production (e.g., GitHub Pages). Opening `index.html` via `file://` blocks `fetch("assets/hotspots.json")` due to browser CORS policy.
 - **iOS Quick Look (`ios-src`):** `<model-viewer>` on iOS Safari requires a `.usdz` file via `ios-src` for native Quick Look; without `ios-src`, iOS falls back or cannot launch native AR.
 - **No real NeRF/COLMAP GPU training:** Lab 2 uses a deterministic synthetic 8-view capture and NumPy `VoxelGrid` (nearest-voxel lookup) as a CPU-verifiable stand-in.
@@ -69,5 +72,9 @@ python ar_app/verify_ar_app.py http://localhost:8743
 | `experiment_sigma_init.py` | **run green** — `sigma_raw` sweep `(-5, -2, 0, 2)` (`docs/sigma_init_sweep.md`, `docs/figures/sigma_init_sweep.png`) | 2026-12-08 | same |
 | `ar_app/make_prambanan_glb.py` | **run green** — `pusaka_temple.glb` (`162.3 KB`, `0.45 m` height, `min_y = 0.0`) + `hotspots.json` (5 hotspots, `0.004 m` surface distance) | 2026-12-08 | pygltflib 1.16.5 |
 | `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (10 ok)** in headless Chromium (WebGL canvas, 5 hotspots, Ratna info panel + sources, EN/ID toggle, quiz mode, 0 JS errors) | 2026-12-08 | Playwright 1.65.3, Chromium 159.0.8154.6 |
-| `ar_app/screenshots/` | `m5_ar_overview.png`, `m5_ar_infopanel_en.png`, `m5_ar_infopanel_id.png`, `m5_ar_quizmode.png` | 2026-12-08 | same |
+| `ar_app/screenshots/` | `prambanan_ar_overview.png`, `prambanan_ar_infopanel_en.png`, `prambanan_ar_infopanel_id.png`, `prambanan_ar_quizmode.png` | 2026-12-08 | same |
 | Real device AR session (WebXR/Scene Viewer/Quick Look) | `TODO (mahasiswa): device + browser + hasil` | -- | -- |
+
+## AI Assistance
+
+Proyek ini dikerjakan dengan bantuan asisten AI (Claude, Antigravity) untuk: `TODO (mahasiswa)`. Bagian yang kutulis/putuskan sendiri: `TODO (mahasiswa)`. Prediksi, pengukuran, dan rekonsiliasi oklusi dikerjakan sendiri.

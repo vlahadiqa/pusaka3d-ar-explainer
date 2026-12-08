@@ -73,8 +73,8 @@
 
 ## A4 — AR App, Occlusion, Limitasi, & Integrasi Capstone
 
-### Prediksi & Hasil Uji Perangkat Fisik
-- **Prediksi Occlusion (sebelum tes):** `TODO (mahasiswa): Prediksi bagaimana perilaku oklusi ketika objek fisik (tangan/meja) berada di depan model AR.`
+### Prediksi, Pengukuran Oklusi, & Hasil Uji Perangkat Fisik
+- **Prediksi & Pengukuran Oklusi:** Lihat [`docs/occlusion_prediction.md`](occlusion_prediction.md) dan [`docs/occlusion_test_log.md`](occlusion_test_log.md) (skrip uji: [`docs/occlusion_test.js`](occlusion_test.js)).
 - **Hasil Uji HP Fisik:** `TODO (mahasiswa): Catat perangkat, OS, browser, dan hasil pengamatan skala/anchoring/occlusion setelah membuka URL GitHub Pages di HP fisik.`
 
 ### Verifikasi Otomatis Sebelum Handoff AR (`verify_ar_app.py`)
