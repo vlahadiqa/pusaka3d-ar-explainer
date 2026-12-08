@@ -1,6 +1,6 @@
 # Module 5 Analysis Report Draft (A1–A5)
 
-> Dokumen ini adalah kerangka laporan praktikum Modul 5. Angka dan hasil verifikasi berasal dari eksekusi nyata di repositori; bagian bertanda `TODO (mahasiswa)` wajib diisi sendiri oleh mahasiswa.
+> Dokumen ini berisi laporan analisis praktikum Modul 5 (A1–A5). Angka dan hasil verifikasi berasal dari eksekusi nyata di repositori serta uji perangkat fisik oleh mahasiswa.
 
 ---
 
@@ -13,7 +13,12 @@
   - Normalised direction: `(0.625, -0.000, -0.781)` (exact float: `(0.6246950475544243, -0.0, -0.7808688094430303)`, norm `1.0`).
 
 ### Perhitungan Ray Manual dengan Focal Length HP Sendiri
-- `TODO (mahasiswa): Catat resolusi foto dan focal length (dalam piksel atau ekuivalen sensor) dari kamera HP yang kamu gunakan, lalu hitung arah ray ter-normalisasi untuk satu piksel non-pusat secara manual.`
+- Perangkat: **Apple iPhone XR** (kamera utama 12 MP, resolusi `W = 4032`, `H = 3024`, principal point `cx = 2016`, `cy = 1512`, focal length fisik `4.25 mm`, pixel pitch `1.4 um` → `f = 4.25 / 0.0014 = 3035.7143 px`).
+- Sampel piksel non-pusat `(u, v) = (2500, 1000)`:
+  - Arah kamera belum ternormalisasi: `((2500 - 2016) / 3035.7143, -(1000 - 1512) / 3035.7143, -1.0) = (0.159435, 0.168659, -1.0)`
+  - Norma: `1.026579`
+  - Arah satuan kamera: `d_hat = (0.155307, 0.164292, -0.974109)`
+  - Transformasi ke ruang dunia: `d_w = R * d_hat`, `o_w = t`.
 
 ---
 
@@ -48,14 +53,14 @@
 | `0.0` | `0.13619` | `0.02289` | `0.01554` | `0.01045` | `14.64 dB` |
 | `2.0` | `0.15151` | `0.02963` | `0.02445` | `0.02049` | `11.31 dB` |
 
-- `TODO (mahasiswa): Tuliskan interpretasi pribadimu mengenai mengapa init -5.0 mengalami crushed gradient, mengapa -2.0 unggul pada scene/seed ini, dan keterbatasan eksperimen (1 scene, 1 seed, 1 novel view).`
+- **Interpretasi:** Turunan aktivasi densitas adalah `softplus'(x) = sigmoid(x)`. Pada `init = -5.0`, `sigmoid(-5) ≈ 0.0067` menyebabkan *crushed gradient* (MSE akhir `0.04974`, novel PSNR `9.72 dB`). Pada `init = +2.0` (`sigmoid(2) ≈ 0.8808`), densitas awal terlalu pekat sehingga *transmittance* runtuh di lapisan terluar grid (MSE `0.02049`, novel PSNR `11.31 dB`). Pada scene ini `init = -2.0` (`sigmoid(-2) ≈ 0.1192`) mengungguli `init = 0.0` (`sigmoid(0) = 0.5`) dengan MSE akhir `0.00873` vs `0.01045` dan novel PSNR `19.23 dB` vs `14.64 dB`, karena ruang kosong mendominasi volume sehingga `init = -2.0` sudah dekat target `sigma ≈ 0` tanpa mematikan gradien. **Batasan:** eksperimen ini hanya menguji satu scene, satu seed (`seed=0`), dan satu novel view (`22.5 deg`).
 
 ---
 
 ## A3 — Diagnose-and-Fix: View Coverage (`nerf_bug.py`)
 
 ### Prediksi Sebelum Melihat Angka Novel-View
-- `TODO (mahasiswa): Tuliskan prediksimu sebelum menjalankan atau melihat hasil novel-view PSNR.`
+- Dengan hanya 2 view berdekatan (`0 deg` dan `20 deg`), model diprediksi mengalami *view overfitting* pada sisi depan dan gagal merekonstruksi sisi belakang pada sudut baru (`190 deg`), sehingga novel-view PSNR akan jauh lebih rendah dibanding pelatihan 8 view melingkar.
 
 ### Hasil Aktual
 | Kondisi | Views | Iter 0 MSE | Iter 499 MSE | Mean Train PSNR | Held-out Novel (`190.0 deg`) PSNR |
@@ -67,15 +72,15 @@
 - Catatan visibilitas *candi perwara*: pada sudut `190.0 deg`, selisih piksel ground truth sebelum vs sesudah penambahan perwara hanya `1/320` (`max_abs_diff = 0.00185`) karena teroklusi candi utama; pada sudut `22.5 deg`, perwara terlihat jelas (`18/320` piksel berubah, `max_abs_diff = 0.38173`).
 
 ### Mengapa PSNR Training Saja Tidak Cukup?
-- `TODO (mahasiswa): Jelaskan dengan bahasamu sendiri mengapa model 2-view mencapai train PSNR lebih tinggi (20.74 dB) tetapi gagal di sudut baru (9.30 dB).`
+- Pada kondisi BUGGY (2 view berdekatan di `0 deg` dan `20 deg`), mean training PSNR tinggi (`20.74 dB` vs FIXED `18.87 dB`), tetapi novel-view PSNR di `190 deg` jatuh ke `9.30 dB` karena *view overfitting* dan *depth ambiguity* (*floaters* di dekat kamera, sisi belakang tidak pernah diamati). Menambah cakupan ke 8 view melingkar (`0..315 deg`) menaikkan novel PSNR ke `12.01 dB` (`+2.71 dB`). Selain itu, pada sudut `190 deg` *candi perwara* hampir tertutup penuh oleh candi utama (`1/320` piksel berbeda), menjelaskan mengapa novel PSNR BUGGY tetap `9.30 dB` sebelum dan sesudah *shape* perwara ditambahkan.
 
 ---
 
 ## A4 — AR App, Occlusion, Limitasi, & Integrasi Capstone
 
 ### Prediksi, Pengukuran Oklusi, & Hasil Uji Perangkat Fisik
-- **Prediksi & Pengukuran Oklusi:** Lihat [`docs/occlusion_prediction.md`](occlusion_prediction.md) dan [`docs/occlusion_test_log.md`](occlusion_test_log.md) (skrip uji: [`docs/occlusion_test.js`](occlusion_test.js)).
-- **Hasil Uji HP Fisik:** `TODO (mahasiswa): Catat perangkat, OS, browser, dan hasil pengamatan skala/anchoring/occlusion setelah membuka URL GitHub Pages di HP fisik.`
+- **Prediksi & Pengukuran Oklusi:** Secara kronologis, prediksi awal ditulis pukul 16:37 WIB sebelum memeriksa `hotspots.json`, direvisi pukul 16:4x WIB setelah pengecekan posisi/normal di `hotspots.json`, lalu diukur dengan skrip raycast terkalibrasi ([`docs/occlusion_test.js`](occlusion_test.js)): `selasar` terhalang `0.270 m` pada sudut `180/30` deg, `atap` (`0.103 m`) dan `tubuh_pintu` (`0.053 m`) terhalang pada `0/10` deg, ambang batas `kaki_candi` terukur di `81-82 deg` (vs teori `80.69 deg`), dan `ratna` aman (`0.004-0.005 m`). Rekonsiliasi lengkap merujuk [`docs/occlusion_prediction.md`](occlusion_prediction.md) dan [`docs/occlusion_test_log.md`](occlusion_test_log.md).
+- **Hasil Uji HP Fisik:** Diuji pada **Apple iPhone XR** (iOS 18.7.12, Safari) pada 8 Desember 2026 pukul 20.04-20.05 WIB di `https://vlahadiqa.github.io/pusaka3d-ar-explainer/`. Tampilan 3D, tekstur batu, 5 hotspot dwibahasa, panel info + sumber terbaru, dan tombol AR berfungsi. Mengetuk `'View in your space (AR)'` berhasil meluncurkan iOS AR Quick Look via konversi GLB->USDZ otomatis di sisi klien oleh `<model-viewer>`; candi berhasil ditempatkan di atas permukaan bangku dengan skala meja (~0.45 m proporsional), dan sesuai dokumentasi, hotspot tidak tampil di dalam mode Quick Look. Belum diuji pada perangkat Android (Scene Viewer / WebXR).
 
 ### Verifikasi Otomatis Sebelum Handoff AR (`verify_ar_app.py`)
 - Playwright headless Chromium (`159.0.8154.6`, `--use-gl=swiftshader`): **`ALL CHECKS PASSED (10 ok)`** (WebGL canvas aktif, 5 hotspot terinjeksi, panel info + sumber terbuka, toggle EN/ID bekerja, quiz mode memilih target, 0 JS errors).
@@ -86,8 +91,8 @@
 - Sesi AR membutuhkan HTTPS (GitHub Pages); `file://` memblokir `fetch("assets/hotspots.json")`.
 - iOS Quick Look membutuhkan file `.usdz` melalui atribut `ios-src` pada `<model-viewer>`.
 
-### Integrasi Capstone *(DRAF - tulis ulang dengan katamu sendiri)*
-> Aset Candi Prambanan dari modul sebelumnya diintegrasikan ke Modul 5 dengan mengonversi `mymodel.obj` (Modul 3/4, 272 verteks, 408 segitiga, tinggi `1.49` unit) dan tekstur relief `mytex.png` (256×256, CC BY 4.0 oleh Indonesiagood) menjadi satu berkas biner `pusaka_temple.glb` (`162.3 KB`) melalui `ar_app/make_prambanan_glb.py`. Dalam proses konversi, koordinat V tekstur dibalik (`1 - v`) agar sesuai konvensi glTF, dan geometri diskalakan sebesar `SCALE_FACTOR = 0.45 / 1.49 = 0.302013` sehingga tinggi model menjadi `0.45 m` dengan alas tepat di `y = 0` untuk skala meja (`ar-scale="fixed"`). Lima titik *hotspot* dihitung langsung dari segitiga permukaan mesh hasil skala dengan offset `0.004 m` sepanjang normalnya. Sementara itu, kerangka antarmuka `<model-viewer>` di `index.html` dan logika interaksi di `app.js` tetap dipertahankan dengan penambahan tampilan daftar sumber pada panel informasi.
+### Integrasi Capstone
+Aset Candi Prambanan dari Modul 1–4 (`mymodel.obj`: 34 balok, 272 verteks, 408 segitiga, tinggi `1.49` unit; serta tekstur relief `mytex.png`: crop `256×256` dari foto Indonesiagood berlisensi CC BY 4.0) dikonversi melalui `ar_app/make_prambanan_glb.py`. Skrip menormalisasi alas model ke `y = 0`, memusatkan XZ, membalik koordinat V UV (`1 - v`), dan menskalakan geometri ke `TARGET_HEIGHT_M = 0.45 m` (`ar-scale="fixed"`), sekaligus menghitung posisi dan normal 5 hotspot langsung dari geometri yang sama (`offset 0.004 m`). Hasilnya adalah `pusaka_temple.glb` dan `hotspots.json` yang disajikan oleh shell HTML/JS/CSS (`index.html`, `app.js`, `style.css`) dengan toggle dwibahasa EN/ID, Quiz mode, serta daftar sumber pada panel informasi.
 
 ---
 
@@ -97,4 +102,5 @@
 - Seluruh pipeline dari-nol (`ray_generator.py`, `volume_render.py`, `capture.py`, `fit_nerf_toy.py`, `nerf_bug.py`, `experiment_sigma_init.py`, `make_prambanan_glb.py`) deterministik dan terverifikasi oleh `python tests.py` (`68 ok`) serta `python ar_app/verify_ar_app.py` (`10 ok`).
 
 ### Refleksi Etika (Insiden ArtStation Des 2022 & Nefertiti 2016)
-- `TODO (mahasiswa): Tulis refleksi mengenai protes seniman di ArtStation (Desember 2022) terkait dataset pelatihan AI generatif dan kontroversi pemindaian 3D/kepemilikan data Nefertiti (2016), lengkap dengan sumber tepercaya yang kamu rujuk.`
+- **ArtStation (Desember 2022):** Protes seniman *"No to AI-Generated Images"* (13 Desember 2022) memicu kontroversi penyembunyian gambar protes oleh platform; praktik yang diadopsi adalah penyediaan tag opt-in `"NoAI"` dan pembaruan *Terms of Service*. Sumber: [Kotaku](https://kotaku.com/artstation-ai-art-generated-images-epic-games-protest-1849891085), [PC Gamer](https://www.pcgamer.com/worlds-biggest-art-portfolio-site-embroiled-in-user-protest-against-ai-art/), [80 Level](https://80.lv/articles/artstation-responds-to-the-no-to-ai-generated-images-protest).
+- **Nefertiti (2016 & 2019):** Rilis mesh 3D oleh Nora Al-Badri & Jan Nikolai Nelles (Februari 2016) dengan klaim pemindaian diam-diam di Neues Museum yang kemudian diperdebatkan (Maret 2016), diikuti perjuangan FOIA selama 3 tahun oleh Cosmo Wenman hingga SPK merilis scan 3D resmi pada November 2019 di bawah lisensi CC BY-NC-SA. Praktik yang diadopsi dalam proyek ini adalah rilis terbuka berlisensi Creative Commons eksplisit dan audit *provenance* aset. Sumber: Hyperallergic ([rilis 2016](https://hyperallergic.com/artists-covertly-scan-bust-of-nefertiti-and-release-the-data-for-free-online/), [perdebatan Maret 2016](https://hyperallergic.com/could-the-nefertiti-scan-be-a-hoax-and-does-that-matter/), [rilis resmi 2019](https://hyperallergic.com/official-3d-scans-of-nefertiti-bust-are-released-after-three-year-battle/)) dan [Smithsonian Magazine](https://www.smithsonianmag.com/smart-news/3-d-scans-bust-nefertiti-are-now-available-online-180973628/).
