@@ -134,6 +134,15 @@ model-viewer {
   line-height: 1.4;
 }
 
+.info-sources {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  color: #4b5563;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
 .info-close {
   position: absolute;
   top: 6px;

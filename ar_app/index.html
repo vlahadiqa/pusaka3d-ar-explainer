@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Pusaka3D AR Explainer</title>
-  <meta name="description" content="Module 5 -- an educational AR app: place a candi (temple) in the real world and tap its parts to learn what each one means.">
+  <title>Pusaka3D AR Explainer — Candi Prambanan</title>
+  <meta name="description" content="Module 5 -- an educational AR app: place a simplified 3D reconstruction of Candi Prambanan (Candi Siwa) in your space and tap its architectural parts.">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
@@ -21,7 +21,7 @@
     <model-viewer
         id="viewer"
         src="assets/pusaka_temple.glb"
-        alt="A procedurally generated candi (temple) model with a stepped base, body, roof, and a stupa finial"
+        alt="A simplified 34-block 3D reconstruction of Candi Prambanan (Candi Siwa) with carved stone relief texture, scaled to 0.45 m"
         ar
         ar-modes="webxr scene-viewer quick-look"
         ar-scale="fixed"
@@ -52,6 +52,7 @@
       <button id="info-close" class="info-close" aria-label="Close">&times;</button>
       <h2 id="info-title"></h2>
       <p id="info-text"></p>
+      <ul id="info-sources" class="info-sources"></ul>
     </aside>
 
     <div id="quiz-banner" class="quiz-banner" hidden>
@@ -63,8 +64,8 @@
   <footer class="footer">
     <p>
       Module 5 -- Grafika Komputer / Computer Graphics, S1 Informatika, UM Surabaya.
-      Model generated deterministically by <code>make_temple_glb.py</code> (no external asset, CC0-equivalent: authored for this course).
-      Educational text describes generic Hindu-Buddhist candi cosmology, not any single named real site.
+      Model: simplified 34-block Candi Prambanan reconstruction (Module 3/4 <code>mymodel.obj</code>) converted via <code>make_prambanan_glb.py</code>.
+      Stone relief texture (<code>mytex.png</code>): derivative crop from <a href="https://commons.wikimedia.org/wiki/File:Candi_Prambanan_-_Kompleks_Candi_Prambanan_23.jpg" target="_blank" rel="noopener">Indonesiagood (CC BY 4.0)</a>.
     </p>
   </footer>
 

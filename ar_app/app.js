@@ -12,6 +12,7 @@
   const infoPanel = document.getElementById("info-panel");
   const infoTitle = document.getElementById("info-title");
   const infoText = document.getElementById("info-text");
+  const infoSources = document.getElementById("info-sources");
   const infoClose = document.getElementById("info-close");
   const langToggle = document.getElementById("lang-toggle");
   const quizToggle = document.getElementById("quiz-toggle");
@@ -25,13 +26,28 @@
   let quizTarget = null;
   let quizScore = { correct: 0, attempts: 0 };
 
+  let activeHotspot = null;
+
   function t(hotspot, field) {
     return hotspot[`${field}_${lang}`];
   }
 
+  function renderSources(hotspot) {
+    if (!infoSources) return;
+    infoSources.innerHTML = "";
+    const sources = Array.isArray(hotspot.source) ? hotspot.source : [];
+    sources.forEach((src) => {
+      const li = document.createElement("li");
+      li.textContent = src;
+      infoSources.appendChild(li);
+    });
+  }
+
   function showInfo(hotspot) {
+    activeHotspot = hotspot;
     infoTitle.textContent = t(hotspot, "name");
     infoText.textContent = t(hotspot, "text");
+    renderSources(hotspot);
     infoPanel.hidden = false;
   }
 
@@ -53,15 +69,18 @@
       return;
     }
     quizScore.attempts += 1;
+    activeHotspot = hotspot;
     if (hotspot.id === quizTarget.id) {
       quizScore.correct += 1;
       infoTitle.textContent = `Correct! / Benar!`;
       infoText.textContent = `${t(hotspot, "name")} -- ${t(hotspot, "text")}`;
+      renderSources(hotspot);
     } else {
       infoTitle.textContent = `Not quite / Belum tepat`;
       infoText.textContent = lang === "en"
         ? `That was the ${t(hotspot, "name")}. Looking for the ${t(quizTarget, "name")}.`
         : `Itu adalah ${t(hotspot, "name")}. Yang dicari adalah ${t(quizTarget, "name")}.`;
+      if (infoSources) infoSources.innerHTML = "";
     }
     infoPanel.hidden = false;
     pickNewQuizTarget();
@@ -106,8 +125,10 @@
   langToggle.addEventListener("click", () => {
     lang = lang === "en" ? "id" : "en";
     langToggle.textContent = lang === "en" ? "EN / ID" : "ID / EN";
-    if (!infoPanel.hidden && quizTarget) {
-      // refresh any open panel text in the new language
+    if (!infoPanel.hidden && activeHotspot && !quizMode) {
+      showInfo(activeHotspot);
+    }
+    if (quizTarget) {
       quizTargetEl.textContent = t(quizTarget, "name");
     }
   });
