@@ -247,13 +247,13 @@ def build_hotspots(positions: np.ndarray, normals: np.ndarray) -> list[dict]:
             "name_id": "Kaki Candi (Bhurloka)",
             "text_en": (
                 "The stepped stone base of Candi Siwa represents Bhurloka, the earthly realm "
-                "of mortals in Hindu cosmology. At Prambanan, this lower tier forms the broad "
-                "structural plinth supporting the upper shrine."
+                "of mortals in Hindu cosmology [PERLU VERIFIKASI SUMBER: association of the temple base with Bhurloka]. "
+                "At Prambanan, this lower tier forms the broad structural plinth supporting the upper shrine."
             ),
             "text_id": (
                 "Kaki candi berundak pada Candi Siwa melambangkan Bhurloka, alam kehidupan "
-                "manusia fana dalam kosmologi Hindu. Pada Candi Prambanan, bagian dasar ini "
-                "menjadi landasan struktural yang menopang seluruh bangunan utama."
+                "manusia fana dalam kosmologi Hindu [PERLU VERIFIKASI SUMBER: kaitan kaki candi dengan Bhurloka]. "
+                "Pada Candi Prambanan, bagian dasar ini menjadi landasan struktural yang menopang seluruh bangunan utama."
             ),
             "source": [
                 "UNESCO World Heritage Centre - Prambanan Temple Compounds: https://whc.unesco.org/en/list/642/",
@@ -274,12 +274,13 @@ def build_hotspots(positions: np.ndarray, normals: np.ndarray) -> list[dict]:
             ),
             "text_id": (
                 "Mengelilingi tubuh candi terdapat selasar berpagar langkan tempat pengunjung "
-                "berjalan mengelilingi candi (pradaksina). Di Prambanan, dinding langkan "
+                "berjalan mengelilingi candi. Di Prambanan, dinding langkan "
                 "memuat pahatan relief kisah epik Ramayana."
             ),
             "source": [
                 "Encyclopaedia Britannica - Prambanan: https://www.britannica.com/place/Prambanan",
                 "UNESCO World Heritage Centre - Prambanan Temple Compounds: https://whc.unesco.org/en/list/642/",
+                "World History Encyclopedia - Prambanan: https://www.worldhistory.org/Prambanan/",
             ],
         },
         {
@@ -290,20 +291,23 @@ def build_hotspots(positions: np.ndarray, normals: np.ndarray) -> list[dict]:
             "name_en": "Temple Body & Sanctum (Bhuvarloka)",
             "name_id": "Tubuh Candi & Bilik Utama (Bhuvarloka)",
             "text_en": (
-                "The cubic body represents Bhuvarloka, the middle realm. In Candi Siwa, the "
-                "central chamber (garbhagriha) houses the main Shiva statue, alongside chambers "
-                "for Durga (often linked to the Lara Jonggrang legend), Agastya, and Ganesha. "
-                "[PERLU VERIFIKASI SUMBER: exact chamber orientations and 9th-century construction dates]"
+                "The cubic body represents Bhuvarloka, the middle realm [PERLU VERIFIKASI SUMBER: association with Bhuvarloka]. "
+                "Built in the 9th to 10th century (sources vary), Candi Siwa's central chamber (garbhagriha) "
+                "houses the main Shiva statue, alongside chambers for Durga (often linked to the Lara Jonggrang legend), "
+                "Agastya (labeled Batara Guru in some sources), and Ganesha. "
+                "[PERLU VERIFIKASI SUMBER: exact chamber orientations]"
             ),
             "text_id": (
-                "Tubuh candi melambangkan Bhuvarloka, alam pertengahan. Di Candi Siwa, bilik "
-                "utama (garbhagriha) menyimpan arca Siwa, disertai bilik untuk Durga (yang "
-                "sering dikaitkan dengan legenda Lara Jonggrang), Agastya, dan Ganesha. "
-                "[PERLU VERIFIKASI SUMBER: orientasi pasti tiap bilik & tahun pasti pembangunan abad ke-9]"
+                "Tubuh candi melambangkan Bhuvarloka, alam pertengahan [PERLU VERIFIKASI SUMBER: kaitan dengan Bhuvarloka]. "
+                "Dibangun pada abad ke-9 hingga ke-10 (sumber berbeda), bilik utama (garbhagriha) Candi Siwa "
+                "menyimpan arca Siwa, disertai bilik untuk Durga (yang sering dikaitkan dengan legenda Lara Jonggrang), "
+                "Agastya (disebut Batara Guru di beberapa sumber), dan Ganesha. "
+                "[PERLU VERIFIKASI SUMBER: orientasi pasti tiap bilik]"
             ),
             "source": [
                 "Encyclopaedia Britannica - Prambanan: https://www.britannica.com/place/Prambanan",
                 "UNESCO World Heritage Centre - Prambanan Temple Compounds: https://whc.unesco.org/en/list/642/",
+                "Lonely Planet - Prambanan Temple Compounds: https://www.lonelyplanet.com/pois/1189508",
             ],
         },
         {
@@ -314,17 +318,19 @@ def build_hotspots(positions: np.ndarray, normals: np.ndarray) -> list[dict]:
             "name_en": "Tiered Roof (Svarloka)",
             "name_id": "Atap Bertingkat (Svarloka)",
             "text_en": (
-                "The receding multi-tiered roof represents Svarloka, the celestial realm of the "
-                "Hindu gods, rising in stepped levels toward the cosmic summit of Mount Meru. "
-                "[PERLU VERIFIKASI SUMBER: exact real-world height of Candi Siwa (~47 m)]"
+                "Candi Siwa rises to 47 meters in height, crowned by a receding multi-tiered roof. "
+                "Its stepped levels are often interpreted as representing Svarloka, the celestial realm of the "
+                "Hindu gods, and Mount Meru [PERLU VERIFIKASI SUMBER: association of the roof with Svarloka and Mount Meru]."
             ),
             "text_id": (
-                "Atap bertingkat yang mengecil ke atas melambangkan Svarloka, alam para dewa "
-                "dalam kosmologi Hindu, yang menanjak menuju puncak kosmis Gunung Meru. "
-                "[PERLU VERIFIKASI SUMBER: tinggi pasti Candi Siwa asli (~47 m)]"
+                "Candi Siwa menjulang setinggi 47 meter dengan atap bertingkat yang mengecil ke atas. "
+                "Tingkatan atapnya kerap dimaknai melambangkan Svarloka, alam para dewa dalam kosmologi Hindu, "
+                "serta Gunung Meru [PERLU VERIFIKASI SUMBER: kaitan atap dengan Svarloka dan Gunung Meru]."
             ),
             "source": [
                 "UNESCO World Heritage Centre - Prambanan Temple Compounds: https://whc.unesco.org/en/list/642/",
+                "Lonely Planet - Prambanan Temple Compounds: https://www.lonelyplanet.com/pois/1189508",
+                "World History Encyclopedia - Prambanan: https://www.worldhistory.org/Prambanan/",
             ],
         },
         {
@@ -337,16 +343,17 @@ def build_hotspots(positions: np.ndarray, normals: np.ndarray) -> list[dict]:
             "text_en": (
                 "Unlike Buddhist temples such as Borobudur that are crowned with stupas, Hindu "
                 "shrines at Prambanan are topped by a ratna (Sanskrit for 'jewel') finial, "
-                "representing the sacred summit of Mount Meru."
+                "representing the sacred summit of Mount Meru "
+                "[PERLU VERIFIKASI SUMBER: ratna finial terminology/symbolism and comparison with Borobudur stupas]."
             ),
             "text_id": (
                 "Berbeda dengan candi Buddha seperti Borobudur yang berpuncak stupa, candi "
                 "Hindu di Prambanan dimahkotai kemuncak berbentuk ratna (bermakna 'permata'), "
-                "melambangkan puncak suci Gunung Meru."
+                "melambangkan puncak suci Gunung Meru "
+                "[PERLU VERIFIKASI SUMBER: istilah/simbolisme kemuncak ratna dan perbandingan dengan stupa Borobudur]."
             ),
             "source": [
                 "UNESCO World Heritage Centre - Prambanan Temple Compounds: https://whc.unesco.org/en/list/642/",
-                "Kemdikbud RI (Candi Prambanan): https://kebudayaan.kemdikbud.go.id/",
             ],
         },
     ]
