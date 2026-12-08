@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 out/
+data/pusaka_capture/*.ppm
+node_modules/
+.venv/
