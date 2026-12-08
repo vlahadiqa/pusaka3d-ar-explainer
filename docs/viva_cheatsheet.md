@@ -1,0 +1,11 @@
+# Viva Cheatsheet (Module 5 — Pusaka3D)
+
+- **`ray_generator.py`**: Mengubah koordinat piksel 2D `(u, v)` menjadi sinar 3D `(origin, direction)` di ruang dunia (invers proyeksi perspektif Modul 3). Rumus kunci: `x = (u - cx)/fx`, `y = -(v - cy)/fy`, `z = -1` (kamera menghadap `-z`, `y` dibalik dari screen-down ke camera-up), lalu `d_world = R_c2w @ d_cam / ||d_cam||`. Jika dihapus, renderer tidak tahu ke arah mana setiap piksel menembakkan sinar ke dalam volume 3D.
+
+- **`volume_render.py`**: Mengakumulasi sampel densitas `sigma` dan warna `c` sepanjang satu sinar menjadi satu warna piksel RGB dari depan ke belakang (*front-to-back*). Rumus kunci: `alpha_i = 1 - exp(-sigma_i * delta)`, `T_i = prod_{j<i} (1 - alpha_j)`, `w_i = T_i * alpha_i`, dan `C = sum(w_i * c_i) + w_bg * c_bg`. Jika dihapus, sampel 3D sepanjang sinar tidak bisa digabungkan menjadi gambar 2D yang kontinu dan terdiferensiasi.
+
+- **`nerf_toy.backward_grid`**: Menghitung gradien analitik `dLoss/dsigma_raw` dan `dLoss/dcolor_raw` secara manual (NumPy murni tanpa autograd) lalu menyebarkannya ke voxel (`np.add.at`). Rumus kunci: `dC/dalpha_i = T_i * c_i - (suffix_i + w_bg * c_bg) / (1 - alpha_i)` (dengan guard saat `alpha_i == 1`) serta `softplus'(x) = sigmoid(x)`. Jika dihapus (atau *suffix term* dihilangkan), voxel tidak pernah menerima sinyal pembaruan yang benar dan training gagal merekonstruksi 3D.
+
+- **`ar_app/make_prambanan_glb.py`**: Mengonversi `mymodel.obj` + `mytex.png` (Modul 3/4) menjadi `pusaka_temple.glb` skala meter nyata dan menghitung 5 *hotspot* dari segitiga mesh (`hotspots.json`). Rumus kunci: `SCALE_FACTOR = TARGET_HEIGHT_M / raw_height` (`0.45 / 1.49 = 0.302013`), flip UV `v_gltf = 1 - v_obj`, dan `pos_hotspot = centroid + 0.004 * normal`. Jika dihapus, aset Modul 3/4 tidak punya format glTF/skala meter/tekstur tertanam yang bisa dimuat `<model-viewer>` di AR.
+
+- **`ar_app/app.js`**: Mengikat elemen `<model-viewer>` dengan `assets/hotspots.json` untuk menyuntikkan tombol *hotspot*, panel info + sumber, toggle bahasa EN/ID, dan mode kuis. Mekanisme kunci: `fetch("assets/hotspots.json")` lalu `slot="hotspot-<id>"` dengan `data-position` & `data-normal`. Jika dihapus, model 3D tetap tampil tetapi seluruh interaksi edukatif (hotspot, dwibahasa, kuis) hilang.
