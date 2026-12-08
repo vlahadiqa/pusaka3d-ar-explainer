@@ -77,8 +77,8 @@ python ar_app/verify_ar_app.py http://localhost:8743
 | `ar_app/make_prambanan_glb.py` | **run green** — `pusaka_temple.glb` (`162.3 KB`, `0.45 m` height, `min_y = 0.0`) + `hotspots.json` (5 hotspots, `0.004 m` surface distance) | 2026-12-08 | pygltflib 1.16.5 |
 | `ar_app/verify_ar_app.py` | **ALL CHECKS PASSED (10 ok)** in headless Chromium (WebGL canvas, 5 hotspots, Ratna info panel + sources, EN/ID toggle, quiz mode, 0 JS errors) | 2026-12-08 | Playwright 1.65.3, Chromium 159.0.8154.6 |
 | `ar_app/screenshots/` | `prambanan_ar_overview.png`, `prambanan_ar_infopanel_en.png`, `prambanan_ar_infopanel_id.png`, `prambanan_ar_quizmode.png` | 2026-12-08 | same |
-| Real device AR session (WebXR/Scene Viewer/Quick Look) | `TODO (mahasiswa): device + browser + hasil` | -- | -- |
+| Real device AR session (WebXR/Scene Viewer/Quick Look) | **Apple iPhone XR (iOS 18.7.12, Safari)**: iOS AR Quick Look via GLB->USDZ berhasil di atas bangku (~0.45 m, hotspot tidak tampil di Quick Look); Android belum diuji | 2026-12-08 | Safari / Quick Look |
 
 ## AI Assistance
 
-Proyek ini dikerjakan dengan bantuan asisten AI (Claude, Antigravity) untuk: `TODO (mahasiswa)`. Bagian yang kutulis/putuskan sendiri: `TODO (mahasiswa)`. Prediksi, pengukuran, dan rekonsiliasi oklusi dikerjakan sendiri.
+Proyek ini dikerjakan dengan bantuan asisten AI (Claude, Antigravity) untuk: *scaffolding* skrip, *boilerplate* tes, *workflow* GitHub Pages, dan perapian dokumentasi. Bagian yang kutulis/putuskan sendiri: integrasi model Prambanan Modul 3–4, keputusan mempertahankan *candi perwara*, prediksi & uji *raycast* oklusi, verifikasi langsung atribusi tekstur di Wikimedia Commons, perhitungan *ray* kamera HP, serta uji AR langsung di iPhone XR.
