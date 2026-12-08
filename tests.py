@@ -7,7 +7,12 @@ autodiff library in play to check against.
 """
 from __future__ import annotations
 
+import json
+import os
+import struct
+
 import numpy as np
+import pygltflib as gltf
 
 from ray_generator import running_example as ray_running_example
 from volume_render import running_example as vr_running_example
@@ -206,6 +211,101 @@ def test_perwara_shape_present():
     check("empty space above perwara has zero density", float(sigma[2]), 0.0, tol=1e-9)
 
 
+def _point_to_triangles_min_dist(p: np.ndarray, tri_verts: np.ndarray) -> float:
+    """Exact minimum Euclidean distance from 3D point p to a set of triangles (M, 3, 3)."""
+    a = tri_verts[:, 0, :]
+    b = tri_verts[:, 1, :]
+    c = tri_verts[:, 2, :]
+    ab = b - a
+    ac = c - a
+    ap = p[None, :] - a
+    d1 = np.sum(ab * ap, axis=1)
+    d2 = np.sum(ac * ap, axis=1)
+    d3 = np.sum(ab * (p[None, :] - b), axis=1)
+    d4 = np.sum(ac * (p[None, :] - b), axis=1)
+    d5 = np.sum(ab * (p[None, :] - c), axis=1)
+    d6 = np.sum(ac * (p[None, :] - c), axis=1)
+
+    # Project onto triangle plane for interior/edge fallback, and also check vertices/edges
+    n = np.cross(ab, ac)
+    n_len2 = np.sum(n * n, axis=1)
+    # Closest point on each edge (vectorized segment distance)
+    def seg_dist2(s0, s1):
+        d = s1 - s0
+        denom = np.clip(np.sum(d * d, axis=1), 1e-12, None)
+        t = np.clip(np.sum((p[None, :] - s0) * d, axis=1) / denom, 0.0, 1.0)
+        proj = s0 + t[:, None] * d
+        return np.sum((p[None, :] - proj) ** 2, axis=1)
+
+    best_d2 = np.minimum(seg_dist2(a, b), np.minimum(seg_dist2(b, c), seg_dist2(c, a)))
+
+    # Interior barycentric check
+    va = d3 * d6 - d5 * d4
+    vb = d5 * d2 - d1 * d6
+    vc = d1 * d4 - d3 * d2
+    inside = (va >= 0) & (vb >= 0) & (vc >= 0) & (n_len2 > 1e-12)
+    denom_b = np.clip(va + vb + vc, 1e-12, None)
+    v_b = vb / denom_b
+    w_b = vc / denom_b
+    closest_in = a + v_b[:, None] * ab + w_b[:, None] * ac
+    in_d2 = np.sum((p[None, :] - closest_in) ** 2, axis=1)
+    best_d2 = np.where(inside, np.minimum(best_d2, in_d2), best_d2)
+    return float(np.sqrt(best_d2.min()))
+
+
+def test_ar_glb_and_hotspots():
+    here = os.path.dirname(os.path.abspath(__file__))
+    glb_path = os.path.join(here, "ar_app", "assets", "pusaka_temple.glb")
+    hs_path = os.path.join(here, "ar_app", "assets", "hotspots.json")
+
+    doc = gltf.GLTF2().load_binary(glb_path)
+    check("AR GLB has 1 texture", len(doc.textures), 1, tol=0)
+    check("AR GLB has 1 material", len(doc.materials), 1, tol=0)
+
+    blob = doc.binary_blob()
+    pos_acc = doc.accessors[doc.meshes[0].primitives[0].attributes.POSITION]
+    pos_bv = doc.bufferViews[pos_acc.bufferView]
+    positions = np.frombuffer(
+        blob[pos_bv.byteOffset : pos_bv.byteOffset + pos_bv.byteLength], dtype="<f4"
+    ).reshape(-1, 3)
+
+    idx_acc = doc.accessors[doc.meshes[0].primitives[0].indices]
+    idx_bv = doc.bufferViews[idx_acc.bufferView]
+    indices = np.frombuffer(
+        blob[idx_bv.byteOffset : idx_bv.byteOffset + idx_bv.byteLength], dtype="<u2"
+    )
+    tri_verts = positions[indices.reshape(-1, 3)]
+
+    min_y = float(positions[:, 1].min())
+    height_m = float(positions[:, 1].max() - min_y)
+    check("AR GLB min_y == 0.0 m", min_y, 0.0, tol=1e-4)
+    check("AR GLB height == 0.45 m", height_m, 0.45, tol=1e-3)
+
+    with open(hs_path, "r", encoding="utf-8") as f:
+        hs_data = json.load(f)
+    hotspots = hs_data["hotspots"]
+    check("hotspots.json has 5 hotspots", len(hotspots), 5, tol=0)
+
+    for h in hotspots:
+        norm = np.array(h["normal"], dtype=float)
+        pos = np.array(h["position"], dtype=float)
+        check(f"hotspot '{h['id']}' unit normal", float(np.linalg.norm(norm)), 1.0, tol=1e-3)
+        dist = _point_to_triangles_min_dist(pos, tri_verts)
+        ok_dist = dist <= 0.01
+        print(f"[{'ok' if ok_dist else 'FAIL'}] hotspot '{h['id']}' surface distance = {dist:.5f} m (<= 0.01 m)")
+        assert ok_dist, f"hotspot {h['id']} too far from mesh: {dist}"
+        global _checks
+        _checks += 1
+        for field in ("name_en", "name_id", "text_en", "text_id"):
+            ok_str = isinstance(h.get(field), str) and len(h[field].strip()) > 0
+            assert ok_str, f"hotspot {h['id']} missing {field}"
+            _checks += 1
+        ok_src = isinstance(h.get("source"), list) and len(h["source"]) > 0
+        assert ok_src, f"hotspot {h['id']} missing source"
+        _checks += 1
+        print(f"[ok] hotspot '{h['id']}' bilingual text & sources present ({len(h['source'])} sources)")
+
+
 if __name__ == "__main__":
     test_ray_generator()
     test_volume_render()
@@ -213,4 +313,5 @@ if __name__ == "__main__":
     test_view_coverage_diagnose_and_fix()
     test_break_gradient_on_purpose()
     test_perwara_shape_present()
+    test_ar_glb_and_hotspots()
     print(f"\nALL CHECKS PASSED ({_checks} ok)")

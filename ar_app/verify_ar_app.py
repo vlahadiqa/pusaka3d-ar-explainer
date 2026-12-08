@@ -71,17 +71,20 @@ def main():
         check(f"5 hotspots injected from hotspots.json (found {hotspot_count})", hotspot_count == 5)
         check("AR launch button present", page.evaluate("!!document.getElementById('ar-button')"))
 
-        page.click("button[slot='hotspot-stupa']")
+        page.click("button[slot='hotspot-ratna']")
         page.wait_for_timeout(300)
         title = page.inner_text("#info-title")
-        check(f"clicking a hotspot opens the info panel (title='{title}')",
-              not page.evaluate("document.getElementById('info-panel').hidden") and len(title) > 0)
+        src_count = page.evaluate("document.querySelectorAll('#info-sources li').length")
+        check(f"clicking a hotspot opens the info panel (title='{title}', sources={src_count})",
+              not page.evaluate("document.getElementById('info-panel').hidden") and len(title) > 0 and src_count > 0)
+        page.screenshot(path=os.path.join(SCREENSHOT_DIR, "m5_ar_infopanel_en.png"))
 
         page.click("#lang-toggle")
-        page.click("button[slot='hotspot-stupa']")
+        page.click("button[slot='hotspot-ratna']")
         page.wait_for_timeout(300)
         title_id = page.inner_text("#info-title")
         check(f"language toggle changes the panel text ('{title}' -> '{title_id}')", title != title_id)
+        page.screenshot(path=os.path.join(SCREENSHOT_DIR, "m5_ar_infopanel_id.png"))
 
         page.click("#info-close")
         page.click("#quiz-toggle")
@@ -89,7 +92,10 @@ def main():
         quiz_target = page.inner_text("#quiz-target")
         check(f"quiz mode picks a target ('{quiz_target}')",
               not page.evaluate("document.getElementById('quiz-banner').hidden") and len(quiz_target) > 0)
+        page.screenshot(path=os.path.join(SCREENSHOT_DIR, "m5_ar_quizmode.png"))
 
+        page.click("#quiz-toggle")
+        page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(SCREENSHOT_DIR, "m5_ar_overview.png"))
         check("no uncaught JS errors on the page", len(page_errors) == 0)
 
