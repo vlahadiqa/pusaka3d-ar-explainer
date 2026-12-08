@@ -306,6 +306,44 @@ def test_ar_glb_and_hotspots():
         print(f"[ok] hotspot '{h['id']}' bilingual text & sources present ({len(h['source'])} sources)")
 
 
+def _validate_readme_provenance(readme_text: str):
+    """Ensure README.md contains a Provenance section with model + texture license & source."""
+    required_markers = [
+        "## Provenance",
+        "mymodel.obj",
+        "mytex.png",
+        "CC BY 4.0",
+        "Indonesiagood",
+        "https://",
+    ]
+    missing = [m for m in required_markers if m not in readme_text]
+    if missing:
+        raise AssertionError(f"README missing provenance markers: {missing}")
+
+
+def test_readme_provenance_and_break_test():
+    here = os.path.dirname(os.path.abspath(__file__))
+    readme_path = os.path.join(here, "README.md")
+    with open(readme_path, "r", encoding="utf-8") as f:
+        readme_text = f.read()
+
+    _validate_readme_provenance(readme_text)
+    global _checks
+    _checks += 1
+    print("[ok] README.md contains Provenance section with model & texture license/source")
+
+    # Break-test: verify the validator fails on a README string lacking Provenance
+    broken_readme = "# Project\n\nNo provenance here.\n"
+    failed_as_expected = False
+    try:
+        _validate_readme_provenance(broken_readme)
+    except AssertionError:
+        failed_as_expected = True
+    assert failed_as_expected, "expected provenance check to fail on README without Provenance"
+    _checks += 1
+    print("[ok] break-test: provenance check fails on README without Provenance")
+
+
 if __name__ == "__main__":
     test_ray_generator()
     test_volume_render()
@@ -314,4 +352,5 @@ if __name__ == "__main__":
     test_break_gradient_on_purpose()
     test_perwara_shape_present()
     test_ar_glb_and_hotspots()
+    test_readme_provenance_and_break_test()
     print(f"\nALL CHECKS PASSED ({_checks} ok)")
