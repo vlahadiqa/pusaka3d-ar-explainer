@@ -34,6 +34,19 @@ _TIERS = [
 SCENE_SIGMA = 15.0  # opaque enough that a handful of samples suffices
 
 
+# Companion shrine ("candi perwara") flanking the main Candi Siwa on the eastern
+# terrace (+x): a vertical cylinder + conical roof, sized to span ~2 voxels at
+# resolution=12 while staying strictly inside [-1, 1]^3 without overlapping the
+# main candi body (|x| <= 0.65). Distinct terracotta-stone colour so it stands
+# out clearly in multi-view reconstruction.
+PERWARA_CENTER_XZ = (0.80, 0.0)
+PERWARA_RADIUS = 0.16
+PERWARA_BODY_Y = (-0.60, 0.05)
+PERWARA_ROOF_Y = (0.05, 0.40)
+PERWARA_BODY_COLOR = (0.72, 0.36, 0.24)
+PERWARA_ROOF_COLOR = (0.84, 0.48, 0.28)
+
+
 def scene_density_color(points: np.ndarray):
     """points: (..., 3). Returns (sigma, color) arrays, sigma: (...,),
     color: (..., 3). Analytic ground truth -- not a grid."""
@@ -45,6 +58,19 @@ def scene_density_color(points: np.ndarray):
         sigma = np.where(inside, SCENE_SIGMA, sigma)
         for k in range(3):
             color[..., k] = np.where(inside, c[k], color[..., k])
+
+    # Candi perwara: cylinder body + tapering conical roof at (0.80, y, 0.0)
+    px, pz = PERWARA_CENTER_XZ
+    r2 = (x - px) ** 2 + (z - pz) ** 2
+    in_perwara_body = (r2 <= PERWARA_RADIUS ** 2) & (y >= PERWARA_BODY_Y[0]) & (y <= PERWARA_BODY_Y[1])
+    roof_t = np.clip((y - PERWARA_ROOF_Y[0]) / (PERWARA_ROOF_Y[1] - PERWARA_ROOF_Y[0]), 0.0, 1.0)
+    roof_r = PERWARA_RADIUS * (1.0 - roof_t)
+    in_perwara_roof = (r2 <= roof_r ** 2) & (y > PERWARA_ROOF_Y[0]) & (y <= PERWARA_ROOF_Y[1])
+
+    sigma = np.where(in_perwara_body | in_perwara_roof, SCENE_SIGMA, sigma)
+    for k in range(3):
+        color[..., k] = np.where(in_perwara_body, PERWARA_BODY_COLOR[k], color[..., k])
+        color[..., k] = np.where(in_perwara_roof, PERWARA_ROOF_COLOR[k], color[..., k])
     return sigma, color
 
 
