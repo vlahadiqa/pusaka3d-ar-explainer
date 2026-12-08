@@ -46,8 +46,8 @@ def build_capture():
         poses.append({
             "file": fname,
             "angle_deg": angle,
-            "position": cam_pos.tolist(),
-            "camera_to_world_rotation": c2w.tolist(),
+            "position": [round(float(v), 12) for v in cam_pos],
+            "camera_to_world_rotation": [[round(float(v), 12) for v in row] for row in c2w],
         })
 
     manifest = {
