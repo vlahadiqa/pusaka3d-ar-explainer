@@ -10,5 +10,14 @@ Script: [`experiment_sigma_init.py`](../experiment_sigma_init.py) (12^3 `VoxelGr
 | 2.0 | 0.15151 | 0.02963 | 0.02445 | 0.02049 | 11.31 dB |
 
 - Plot: `docs/figures/sigma_init_sweep.png`
-- At `sigma_raw = -5.0`, `softplus'(-5) = sigmoid(-5) ≈ 0.0067`, crushing the density gradient from step 0.
-- At `sigma_raw = 2.0`, initial density `softplus(2) ≈ 2.13` makes outer voxels overly opaque, attenuating transmittance `T` to interior voxels.
+
+## Temuan
+
+- Inisialisasi `sigma_raw = -5.0` terbukti macet (*crushed gradient*): `softplus'(-5) = sigmoid(-5) ≈ 0.0067`, sehingga MSE hanya turun dari `0.11185` ke `0.04974` pada iterasi 800 (novel PSNR `9.72 dB`).
+- Pada scene ini, `sigma_raw = -2.0` justru mencapai hasil lebih baik daripada `sigma_raw = 0.0` (MSE akhir `0.00873` vs `0.01045`; novel PSNR `19.23 dB` vs `14.64 dB`). Artinya, pitfall *crushed gradient* berlaku untuk nilai negatif ekstrem (`-5.0`), bukan berarti `-2.0` selalu gagal.
+- Pada `sigma_raw = 2.0`, densitas awal `softplus(2) ≈ 2.13` membuat voxel luar terlalu opak dan menahan transmisi gradien ke bagian dalam (MSE akhir `0.02049`, novel `11.31 dB`).
+- **Keterbatasan:** eksperimen ini hanya diuji pada satu scene (`candi + perwara`), satu `seed=0`, dan satu sudut novel view (`22.5 deg`).
+
+## Interpretasi Pribadi
+
+TODO (mahasiswa): Tuliskan kesimpulan pribadimu mengenai mengapa inisialisasi `sigma_raw` memengaruhi kecepatan konvergensi dan kualitas novel view pada eksperimen di atas.
