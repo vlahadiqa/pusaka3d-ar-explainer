@@ -2,7 +2,7 @@
 
 ## Prediksi Sebelum Melihat Angka Novel-View
 
-TODO (mahasiswa): Tuliskan hipotesis awalmu sebelum melihat hasil PSNR novel-view—apa yang kamu duga akan terjadi ketika model dilatih hanya dengan 2 view berdekatan (`0 deg` dan `20 deg`) dibandingkan 8 view mengelilingi objek?
+Dengan hanya 2 view berdekatan (`0 deg` dan `20 deg`), model hanya melihat sisi depan objek dari baseline yang sangat sempit dan tidak memiliki kendala geometri dari sisi samping maupun belakang. Akibatnya, model diprediksi akan mudah menghafal dua sudut latih (*view overfitting*), tetapi gagal merekonstruksi sisi belakang pada sudut baru (`190 deg`) sehingga novel-view PSNR akan jauh lebih rendah dibanding pelatihan 8 view yang mengelilingi objek `360 deg`.
 
 ## Hasil Aktual (`python nerf_bug.py`)
 
@@ -28,4 +28,4 @@ Pengukuran selisih piksel (`20x16 = 320` piksel) antara scene dasar (`_TIERS` sa
 
 ## Mengapa PSNR Training Saja Tidak Cukup?
 
-TODO (mahasiswa): Jelaskan dengan bahasamu sendiri mengapa kondisi BUGGY memiliki mean training PSNR lebih tinggi (`20.74 dB` vs `18.87 dB`) namun gagal total pada novel view (`9.30 dB`), serta hubungannya dengan *overfitting* / *floaters* pada NeRF.
+Pada konfigurasi BUGGY (2 view berdekatan di `0 deg` dan `20 deg`), mean training PSNR justru tinggi (`20.74 dB`, lebih tinggi daripada FIXED `18.87 dB`), tetapi novel-view PSNR di `190 deg` jatuh ke `9.30 dB`. Hal ini terjadi karena *view overfitting* dan *depth ambiguity*: dengan hanya dua sudut berdekatan, optimisasi dapat menempatkan densitas dan warna pada posisi kedalaman yang salah (*floaters*) untuk mencocokkan dua gambar latih saja, sementara sisi belakang tidak pernah diamati sama sekali. Menambah cakupan ke 8 view melingkar (`0..315 deg`) memaksa konsistensi geometri 3D dari segala arah dan menaikkan novel-view PSNR ke `12.01 dB` (`+2.71 dB`). Selain itu, pada sudut `190 deg` *candi perwara* hampir tertutup penuh oleh badan candi utama (`1/320` piksel berbeda), yang menjelaskan mengapa novel-view PSNR BUGGY tetap `9.30 dB` sebelum dan sesudah *shape* perwara ditambahkan.
