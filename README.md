@@ -15,7 +15,7 @@ python capture.py                   # writes data/pusaka_capture/ (8 synthetic v
 python fit_nerf_toy.py              # trains VoxelGrid on capture; novel-view PSNR
 python nerf_bug.py                  # diagnose-and-fix: 2 clustered views vs 8 spread views
 python experiment_sigma_init.py     # sweep sigma_raw (-5, -2, 0, 2) -> docs/figures/sigma_init_sweep.png
-python tests.py                     # -> ALL CHECKS PASSED (68 ok)
+python tests.py                     # -> ALL CHECKS PASSED (70 ok)
 
 # AR App
 python ar_app/make_prambanan_glb.py # converts Module 3/4 mymodel.obj + mytex.png -> GLB + hotspots.json
@@ -61,14 +61,14 @@ python ar_app/verify_ar_app.py http://localhost:8743
 - **Simplified reconstruction:** `pusaka_temple.glb` is a **simplified 34-block reconstruction** from Module 3/4, not a photogrammetric or detailed architectural replica of Candi Prambanan.
 - **Hotspot occlusion & AR handoff:** Normal-based hotspot culling can leave the *selasar* hotspot prone to showing through the temple body (see [`docs/occlusion_prediction.md`](docs/occlusion_prediction.md) and [`docs/occlusion_test_log.md`](docs/occlusion_test_log.md)), and HTML hotspots do not appear inside native Scene Viewer or iOS Quick Look.
 - **HTTPS required for AR:** WebXR / Scene Viewer / Quick Look require HTTPS in production (e.g., GitHub Pages). Opening `index.html` via `file://` blocks `fetch("assets/hotspots.json")` due to browser CORS policy.
-- **iOS Quick Look (`ios-src`):** `<model-viewer>` on iOS Safari requires a `.usdz` file via `ios-src` for native Quick Look; without `ios-src`, iOS falls back or cannot launch native AR.
+- **iOS Quick Look (`ios-src`):** Pre-built `.usdz` (`ios-src`) is not included; however, in real-device testing on iPhone XR (iOS 18.7.12, Safari), `<model-viewer>` successfully launches iOS AR Quick Look via automatic client-side GLB->USDZ conversion, with the limitation that HTML hotspots do not appear inside Quick Look.
 - **No real NeRF/COLMAP GPU training:** Lab 2 uses a deterministic synthetic 8-view capture and NumPy `VoxelGrid` (nearest-voxel lookup) as a CPU-verifiable stand-in.
 
 ## Verified
 
 | Item | Status | Date | Toolchain |
 |---|---|---|---|
-| `python tests.py` | **ALL CHECKS PASSED (68 ok)** (E1, E2, FD gradient check, view-coverage, break-it-on-purpose, candi perwara shape, GLB + hotspots geometry/schema) | 2026-12-08 | Python 3.12.6, NumPy 2.4.3, pygltflib 1.16.5 |
+| `python tests.py` | **ALL CHECKS PASSED (70 ok)** (E1, E2, FD gradient check, view-coverage, break-it-on-purpose, candi perwara shape, GLB + hotspots geometry/schema, provenance + break-test) | 2026-12-08 | Python 3.12.6, NumPy 2.4.3, pygltflib 1.16.5 |
 | `ray_generator.py` / `volume_render.py` | **run green** — E1 `(0.625, -0.000, -0.781)`, E2 `(0.500, 0.250, 0.250)` (`docs/lab2_e1_e2_output.txt`) | 2026-12-08 | same |
 | `capture.py` / `fit_nerf_toy.py` (with candi perwara) | **run green** — mean train PSNR `20.00 dB`, novel view (`22.5 deg`) PSNR `14.64 dB` (`docs/candi_perwara_fit.md`) | 2026-12-08 | same |
 | Analytic vs finite-difference gradient | **density `max\|err\| = 1.48e-11`, color `max\|err\| = 4.89e-11`** (threshold `< 1e-6`); break-test (no suffix) `1.59e-01` | 2026-12-08 | same |
